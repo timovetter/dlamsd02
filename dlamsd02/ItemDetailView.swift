@@ -7,32 +7,45 @@
 
 import SwiftUI
 
-struct AddItemView: View {
+struct ItemDetailView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var title: String = ""
     @State private var description: String = ""
 
+    var item: TodoItem?
     var onSave: (TodoItem) -> Void
 
     var body: some View {
         NavigationStack {
             Form {
                 TextField("Titel", text: $title)
-                TextField("Beschreibung", text: $description)
+                TextEditor(text: $description).frame(minHeight: 120)
             }
-            .navigationTitle("Neues Todo")
+            .navigationTitle(item == nil ? "Neues Todo" : "Todo bearbeiten")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Abbrechen") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Speichern") {
-                        let item = TodoItem(title: title, description: description.isEmpty ? nil : description)
-                        onSave(item)
+                        if let item {
+                            item.title = title
+                            item.details = description.isEmpty ? nil : description
+                            onSave(item)
+                        } else {
+                            let newItem = TodoItem(title: title, details: description.isEmpty ? nil : description)
+                            onSave(newItem)
+                        }
                         dismiss()
                     }
                     .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+            .onAppear {
+                if let item {
+                    title = item.title
+                    description = item.details ?? ""
                 }
             }
         }

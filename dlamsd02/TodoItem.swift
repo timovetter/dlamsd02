@@ -6,16 +6,18 @@
 //
 
 import Foundation
+import SwiftData
 
-struct TodoItem: Identifiable {
-    let id: UUID = UUID()
+@Model
+final class TodoItem: Identifiable {
+    @Attribute(.unique) var id: UUID = UUID()
     var title: String
-    var description: String?
+    var details: String?
     var done: Bool = false
 
-    init(title: String, description: String? = nil, done: Bool = false) {
+    init(title: String, details: String? = nil, done: Bool = false) {
         self.title = title
-        self.description = description
+        self.details = details
         self.done = done
     }
 }
