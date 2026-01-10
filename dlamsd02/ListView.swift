@@ -32,7 +32,6 @@ struct ListView: View {
                         onToggle: { item in
                             do { try store.toggleCompleted(item) } catch {
                                 errorMessage = "Fehler beim Aktualisieren: \(error.localizedDescription)"
-                                print("Failed to toggle todo: \(error)")
                             }
                         },
                         onSelect: { item in
@@ -48,7 +47,6 @@ struct ListView: View {
                         onToggle: { item in
                             do { try store.toggleCompleted(item) } catch {
                                 errorMessage = "Fehler beim Aktualisieren: \(error.localizedDescription)"
-                                print("Failed to toggle todo: \(error)")
                             }
                         },
                         onSelect: { item in
@@ -90,7 +88,6 @@ struct ListView: View {
                 try store.save(item)
             } catch {
                 errorMessage = "Fehler beim Speichern des Eintrags: \(error.localizedDescription)"
-                print("Failed to save todo: \(error)")
             }
         }
         createModeEnabled = false
@@ -104,7 +101,7 @@ struct ListView: View {
                 do {
                     try store.delete(item)
                 } catch {
-                    print("Failed to delete todo: \(error)")
+                    errorMessage = "Fehler beim Löschen des Eintrags: \(error.localizedDescription)"
                 }
             }
         }
