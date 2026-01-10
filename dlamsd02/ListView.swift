@@ -72,8 +72,7 @@ struct ListView: View {
     func save(item: TodoItem) -> Void {
         withAnimation {
             do {
-                throw NSError(domain: "com.example.todos", code: 1, userInfo: [NSLocalizedDescriptionKey: "Speichern fehlgeschlagen"])
-                // try store.save(item)
+                try store.save(item)
             } catch {
                 errorMessage = "Fehler beim Speichern des Eintrags: \(error.localizedDescription)"
                 print("Failed to save todo: \(error)")
