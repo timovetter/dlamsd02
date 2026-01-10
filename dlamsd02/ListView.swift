@@ -22,20 +22,40 @@ struct ListView: View {
                         systemImage: "checklist"
                     )
                 } else {
-                    ForEach(store.todos) { todo in
-                        Button {
-                            selectedItem = todo
-                        } label: {
-                            HStack {
-                                Text(todo.title)
-                                Spacer()
+                    // Offene Todos
+                    let openTodos = store.todos.filter { !$0.done }
+                    let doneTodos = store.todos.filter { $0.done }
+
+                    TodoSection(
+                        title: "Offen",
+                        items: openTodos,
+                        onToggle: { item in
+                            do { try store.toggleCompleted(item) } catch {
+                                errorMessage = "Fehler beim Aktualisieren: \(error.localizedDescription)"
+                                print("Failed to toggle todo: \(error)")
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .onDelete(perform: delete)
+                        },
+                        onSelect: { item in
+                            selectedItem = item
+                        },
+                        onDelete: delete
+                    )
+
+                    // Abgeschlossene Todos
+                    TodoSection(
+                        title: "Abgeschlossen",
+                        items: doneTodos,
+                        onToggle: { item in
+                            do { try store.toggleCompleted(item) } catch {
+                                errorMessage = "Fehler beim Aktualisieren: \(error.localizedDescription)"
+                                print("Failed to toggle todo: \(error)")
+                            }
+                        },
+                        onSelect: { item in
+                            selectedItem = item
+                        },
+                        onDelete: delete
+                    )
                 }
             }
             .navigationTitle("Meine Todo Liste")
@@ -45,11 +65,6 @@ struct ListView: View {
                         createModeEnabled = true
                     } label: {
                         Image(systemName: "plus")
-                    }
-                }
-                if !store.todos.isEmpty {
-                    ToolbarItem(placement: .automatic) {
-                        EditButton()
                     }
                 }
             }
