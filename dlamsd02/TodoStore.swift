@@ -32,14 +32,7 @@ final class TodoStore: ObservableObject {
     private func requestNotificationAuthorizationIfNeeded() async {
         let settings = await notificationCenter.notificationSettings()
         if settings.authorizationStatus == .notDetermined {
-            do {
-                let granted = try await notificationCenter.requestAuthorization(options: [.alert, .sound, .badge])
-                if !granted {
-                    print("Notification authorization not granted")
-                }
-            } catch {
-                print("Failed to request notification authorization: \(error)")
-            }
+            _ = try? await notificationCenter.requestAuthorization(options: [.alert, .sound, .badge])
         }
     }
 
@@ -55,18 +48,24 @@ final class TodoStore: ObservableObject {
 
         let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: false)
         let request = UNNotificationRequest(identifier: item.id.uuidString, content: content, trigger: trigger)
-        do {
-            try await notificationCenter.add(request)
-        } catch {
-            print("Failed to schedule notification: \(error)")
-        }
+        try? await notificationCenter.add(request)
     }
 
     private func cancelReminder(for item: TodoItem) async {
         notificationCenter.removePendingNotificationRequests(withIdentifiers: [item.id.uuidString])
     }
 
-    func fetchTodos() throws -> [TodoItem] {
+    private func updateReminders(for item: TodoItem) async {
+        await requestNotificationAuthorizationIfNeeded()
+        if item.reminderDate != nil {
+            await cancelReminder(for: item)
+            await scheduleReminder(for: item)
+        } else {
+            await cancelReminder(for: item)
+        }
+    }
+
+    private func fetchTodos() throws -> [TodoItem] {
         try context.fetch(FetchDescriptor<TodoItem>())
     }
 
@@ -95,9 +94,8 @@ final class TodoStore: ObservableObject {
         try context.save()
         self.todos = try fetchTodos()
         Task { [weak self] in
-            guard let self else { return }
             if item.done {
-                await self.cancelReminder(for: item)
+                await self?.cancelReminder(for: item)
             }
         }
     }
@@ -110,13 +108,7 @@ final class TodoStore: ObservableObject {
         self.todos = try fetchTodos()
         Task { [weak self] in
             guard let self else { return }
-            await self.requestNotificationAuthorizationIfNeeded()
-            if item.reminderDate != nil {
-                await self.cancelReminder(for: item)
-                await self.scheduleReminder(for: item)
-            } else {
-                await self.cancelReminder(for: item)
-            }
+            await self.updateReminders(for: item)
         }
     }
 }
