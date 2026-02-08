@@ -14,11 +14,13 @@ final class TodoItem: Identifiable {
     var title: String
     var details: String?
     var done: Bool = false
+    var reminderDate: Date?
 
-    init(title: String, details: String? = nil, done: Bool = false) {
+    init(title: String, details: String? = nil, done: Bool = false, reminderDate: Date? = nil) {
         self.title = title
         self.details = details
         self.done = done
+        self.reminderDate = reminderDate
     }
 }
 

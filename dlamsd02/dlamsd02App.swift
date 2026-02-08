@@ -9,9 +9,12 @@ import SwiftUI
 
 @main
 struct dlamsd02App: App {
+    @StateObject private var store = TodoStore()
+
     var body: some Scene {
         WindowGroup {
-            ListView().environmentObject(TodoStore())
+            ListView()
+                .environmentObject(store)
         }
     }
 }
